@@ -72,8 +72,6 @@ function restaurerEtat() {
     return true;
 }
 
-let triParPrix = false;
-
 function valeur(id) {
     return document.getElementById(id).value.trim();
 }
@@ -88,6 +86,27 @@ function estEntierEntre(n, min, max) {
 
 function formaterPrix(montant) {
     return montant.toFixed(2) + " DH";
+}
+
+const lettresArabes = { A: "أ", B: "ب", D: "د", H: "هـ", W: "و", T: "ط" };
+
+// "12345-A-6" devient 12345 | أ | 6, comme sur une plaque marocaine
+function decouperPlaque(immatriculation) {
+    let parties = immatriculation.split("-");
+    if (parties.length === 3) {
+        parties[1] = lettresArabes[parties[1]] || parties[1];
+    }
+    return parties;
+}
+
+// pour les listes et les messages (\u200E garde l'ordre de gauche à droite)
+function textePlaque(immatriculation) {
+    return decouperPlaque(immatriculation).join("\u200E | ");
+}
+
+function htmlPlaque(immatriculation) {
+    let parties = decouperPlaque(immatriculation).map(p => `<bdi>${p}</bdi>`).join("");
+    return `<span class="plaque" dir="ltr">${parties}</span>`;
 }
 
 function pluriel(n, mot) {
@@ -112,16 +131,20 @@ function remplirListe(id, elements, texteVide) {
 function vehiculesAffiches() {
     let marque = valeur("filtre-marque");
     let etat = valeur("filtre-etat");
+    let tri = valeur("tri-prix");
     let liste;
     if (marque !== "") {
         liste = agence.rechercherParMarque(marque);
-        if (triParPrix) {
+        if (tri !== "") {
             liste.sort((a, b) => a.prixJour - b.prixJour);
         }
-    } else if (triParPrix) {
+    } else if (tri !== "") {
         liste = agence.trierParPrix();
     } else {
         liste = agence.vehicules;
+    }
+    if (tri === "decroissant") {
+        liste.reverse();
     }
     if (etat === "disponibles") {
         liste = liste.filter(v => v.disponible);
@@ -144,7 +167,7 @@ function afficherVehicules() {
     }
     corps.innerHTML = liste.map(v => `
         <tr>
-            <td data-label="Immatriculation"><span class="plaque">${v.immatriculation}</span></td>
+            <td data-label="Immatriculation">${htmlPlaque(v.immatriculation)}</td>
             <td data-label="Modèle">${v.marque} ${v.modele}</td>
             <td data-label="Type">${v.details()}</td>
             <td data-label="Prix par jour" class="prix">${v.prixJour} DH</td>
@@ -225,7 +248,7 @@ function remplirListes() {
     if (document.getElementById("prix-vehicule") !== null) {
         remplirListe("prix-vehicule", agence.vehicules.map(v => ({
             valeur: v.immatriculation,
-            texte: `${v.immatriculation} : ${v.marque} ${v.modele} (${v.prixJour} DH)`
+            texte: `${textePlaque(v.immatriculation)} : ${v.marque} ${v.modele} (${v.prixJour} DH)`
         })), "Aucun véhicule");
     }
 
@@ -240,7 +263,7 @@ function remplirListes() {
     if (document.getElementById("location-vehicule") !== null) {
         remplirListe("location-vehicule", agence.vehiculesDisponibles().map(v => ({
             valeur: v.immatriculation,
-            texte: `${v.marque} ${v.modele} (${v.immatriculation}), ${v.prixJour} DH/jour`
+            texte: `${v.marque} ${v.modele} (${textePlaque(v.immatriculation)}), ${v.prixJour} DH/jour`
         })), "Aucun véhicule disponible");
     }
 
@@ -284,7 +307,7 @@ function afficherFacture(contrat) {
         </div>
         <dl class="facture-infos">
             <dt>Client</dt><dd>${contrat.client.nom} (${contrat.client.cin})</dd>
-            <dt>Véhicule</dt><dd>${contrat.vehicule.marque} ${contrat.vehicule.modele}, <span class="plaque">${contrat.vehicule.immatriculation}</span></dd>
+            <dt>Véhicule</dt><dd>${contrat.vehicule.marque} ${contrat.vehicule.modele}, ${htmlPlaque(contrat.vehicule.immatriculation)}</dd>
             <dt>Durée prévue</dt><dd>${pluriel(contrat.jours, "jour")} à ${contrat.prixJour} DH</dd>
         </dl>
         <div class="facture-lignes">
@@ -292,9 +315,26 @@ function afficherFacture(contrat) {
             <div><span>TVA 20 %</span><span>${formaterPrix(tva)}</span></div>
             <div><span>Pénalité de retard</span><span>${formaterPrix(contrat.penalite)}</span></div>
             <div class="facture-total"><span>Total à payer</span><span>${formaterPrix(contrat.total())}</span></div>
-        </div>`;
-    facture.hidden = false;
-    facture.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        </div>
+        <form method="dialog" class="facture-actions">
+            <button type="button" class="bouton" data-enregistrer="${contrat.numero}">Enregistrer</button>
+            <button class="bouton-secondaire">Fermer</button>
+        </form>`;
+    if (!facture.open) {
+        facture.showModal();
+    }
+}
+
+// "Enregistrer" ouvre la fenêtre d'impression : choisir "Enregistrer au format PDF"
+function enregistrerFacture(evenement) {
+    let numero = evenement.target.dataset.enregistrer;
+    if (numero === undefined) {
+        return;
+    }
+    let titre = document.title;
+    document.title = "Facture " + numero;
+    window.print();
+    document.title = titre;
 }
 
 function toutAfficher() {
@@ -377,7 +417,7 @@ function supprimerVehicule(evenement) {
         return;
     }
     let vehicule = agence.trouverVehicule(immatriculation);
-    if (!confirm("Supprimer ce véhicule ?\n" + vehicule.afficher())) {
+    if (!confirm("Supprimer ce véhicule ?\n" + vehicule.afficher().replace(immatriculation, textePlaque(immatriculation)))) {
         return;
     }
     agence.supprimerVehicule(immatriculation);
@@ -483,12 +523,6 @@ function changerType() {
     document.getElementById("champ-cylindree").hidden = estVoiture;
 }
 
-function changerTri() {
-    triParPrix = !triParPrix;
-    document.getElementById("bouton-tri").classList.toggle("actif", triParPrix);
-    afficherVehicules();
-}
-
 function ajouterEvenement(id, evenement, gestionnaire) {
     let element = document.getElementById(id);
     if (element !== null) {
@@ -503,10 +537,11 @@ ajouterEvenement("form-location", "submit", louerVehicule);
 ajouterEvenement("form-retour", "submit", retournerVehicule);
 ajouterEvenement("corps-vehicules", "click", supprimerVehicule);
 ajouterEvenement("corps-contrats", "click", voirFacture);
+ajouterEvenement("facture", "click", enregistrerFacture);
 ajouterEvenement("vehicule-type", "change", changerType);
 ajouterEvenement("filtre-marque", "change", afficherVehicules);
 ajouterEvenement("filtre-etat", "change", afficherVehicules);
-ajouterEvenement("bouton-tri", "click", changerTri);
+ajouterEvenement("tri-prix", "change", afficherVehicules);
 ajouterEvenement("location-vehicule", "change", afficherEstimation);
 ajouterEvenement("location-jours", "input", afficherEstimation);
 

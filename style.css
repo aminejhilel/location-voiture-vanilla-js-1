@@ -5,11 +5,29 @@
     --texte-2: #485866;
     --texte-3: #6b7a87;
     --trait: rgba(23, 34, 45, 0.12);
-    --bleu: #0a4c9c;
-    --bleu-fonce: #083d7e;
-    --jaune: #ffcb05;
-    --jaune-clair: #ffd83d;
+    --bleu: #00A2E9;
+    --bleu-fonce: #007fb8;
     --rayon: 12px;
+    --entete: #f6f8fa;
+    --bordure: rgba(23, 34, 45, 0.24);
+    --danger: #b3261e;
+    --opacite-dessin: 0.22;
+    color-scheme: light;
+}
+
+/* mode nuit */
+:root[data-theme="dark"] {
+    --fond: #0f1720;
+    --surface: #18232f;
+    --texte: #eaf1f7;
+    --texte-2: #b7c6d3;
+    --texte-3: #8fa1b1;
+    --trait: rgba(234, 241, 247, 0.14);
+    --entete: #1f2c3a;
+    --bordure: rgba(234, 241, 247, 0.26);
+    --danger: #ff8a80;
+    --opacite-dessin: 0.18;
+    color-scheme: dark;
 }
 
 * {
@@ -28,6 +46,45 @@ body {
     font-family: Bahnschrift, "DIN Alternate", "Trebuchet MS", sans-serif;
     font-size: 18px;
     line-height: 1.5;
+}
+
+/* grands dessins en arrière-plan */
+html {
+    overflow-x: hidden;
+}
+
+body {
+    position: relative;
+    isolation: isolate;
+    min-height: 100vh;
+    overflow: clip;
+}
+
+body::before,
+body::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: var(--roue);
+    height: var(--roue);
+    background: url("cart-wheel-svgrepo-com.svg") center / contain no-repeat;
+    opacity: var(--opacite-dessin);
+    pointer-events: none;
+}
+
+/* à gauche, en haut : on ne voit qu'un bord */
+body::before {
+    --roue: min(720px, 90vw);
+    top: 40px;
+    left: calc(var(--roue) * -0.7);
+}
+
+/* à droite, plus bas : la moitié de la portière */
+body::after {
+    background-image: url("car-door-svgrepo-com.svg");
+    --roue: min(640px, 90vw);
+    top: 420px;
+    right: calc(var(--roue) / -2);
 }
 
 .sprite {
@@ -68,15 +125,11 @@ body {
 
 .logo-panneau {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    background-color: var(--bleu);
-    color: white;
-    border: 2px solid white;
-    border-radius: 8px;
-    outline: 2px solid var(--bleu);
+}
+
+.logo-panneau img {
+    width: 44px;
+    height: 44px;
 }
 
 .liens {
@@ -98,18 +151,37 @@ body {
     color: var(--texte);
 }
 
-.liens .bouton {
-    color: var(--texte);
+.liens a {
+    position: relative;
+    display: inline-block;
+    padding: 8px 0;
+}
+
+.liens a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 2px;
+    height: 2px;
+    background-color: var(--bleu);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.2s ease;
+}
+
+.liens a:hover::after,
+.liens a:focus-visible::after {
+    transform: scaleX(1);
 }
 
 .liens a[aria-current="page"] {
-    display: inline-flex;
-    align-items: center;
-    padding: 8px 16px;
-    background-color: var(--jaune);
     color: var(--texte);
     font-weight: 600;
-    border-radius: 8px;
+}
+
+.liens a[aria-current="page"]::after {
+    transform: scaleX(1);
 }
 
 .burger-case {
@@ -182,8 +254,8 @@ h1 {
     align-items: center;
     gap: 8px;
     padding: 12px 24px;
-    background-color: var(--jaune);
-    color: var(--texte);
+    background-color: var(--bleu);
+    color: white;
     font-weight: 600;
     text-decoration: none;
     border-radius: 8px;
@@ -191,11 +263,20 @@ h1 {
 }
 
 .bouton:hover {
-    background-color: var(--jaune-clair);
+    background-color: var(--bleu-fonce);
 }
 
 .bouton:active {
     transform: scale(0.98);
+}
+
+.panneau .bouton {
+    background-color: white;
+    color: var(--bleu-fonce);
+}
+
+.panneau .bouton:hover {
+    background-color: #e3f5fd;
 }
 
 .bouton.petit {
@@ -212,7 +293,7 @@ h1 {
 }
 
 a:focus-visible {
-    outline: 3px solid var(--jaune);
+    outline: 3px solid var(--bleu);
     outline-offset: 3px;
 }
 
@@ -268,17 +349,24 @@ td.prix {
 }
 
 .plaque {
-    display: inline-block;
-    min-width: 148px;
-    padding: 4px 12px;
-    background-color: var(--surface);
-    border: 2px solid var(--texte);
-    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
     font-size: 18px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-    text-align: center;
     white-space: nowrap;
+}
+
+.plaque bdi {
+    padding: 0 10px;
+}
+
+.plaque bdi:first-child {
+    padding-left: 0;
+}
+
+.plaque bdi + bdi {
+    border-left: 2px solid var(--texte-3);
 }
 
 .rubriques-section {
@@ -312,7 +400,7 @@ td.prix {
 
 .carte-rubrique:hover {
     transform: translateY(-3px);
-    border-color: rgba(10, 76, 156, 0.4);
+    border-color: rgba(0, 162, 233, 0.4);
     box-shadow: 0 10px 24px rgba(23, 34, 45, 0.1);
 }
 
@@ -327,7 +415,7 @@ td.prix {
     height: 48px;
     flex: 0 0 48px;
     place-items: center;
-    background-color: rgba(10, 76, 156, 0.09);
+    background-color: rgba(0, 162, 233, 0.09);
     color: var(--bleu);
     border-radius: 12px;
 }
@@ -336,6 +424,11 @@ td.prix {
     width: 24px;
     height: 24px;
     vertical-align: middle;
+}
+
+.rubrique-icone .icone-voiture {
+    width: 34px;
+    height: 34px;
 }
 
 .rubrique-texte {
@@ -425,22 +518,16 @@ footer {
         border-radius: 8px;
     }
 
-    .liens a:hover {
-        background-color: var(--fond);
+    .liens a::after {
+        left: 12px;
+        right: 12px;
+        bottom: 6px;
     }
 
     .liens li:last-child {
         margin-top: 8px;
     }
 
-    .liens .bouton {
-        display: flex;
-        justify-content: center;
-    }
-
-    .liens .bouton:hover {
-        background-color: var(--jaune-clair);
-    }
 }
 
 @media (max-width: 650px) {
@@ -502,12 +589,6 @@ footer {
     td.prix {
         font-size: 17px;
     }
-
-    .plaque {
-        min-width: 0;
-        padding: 2px 8px;
-        font-size: 15px;
-    }
 }
 
 @media (max-width: 380px) {
@@ -531,21 +612,32 @@ footer {
         font-size: 15px;
     }
 
-    .plaque {
-        font-size: 13px;
-        padding: 2px 6px;
-    }
-
     td.prix {
         font-size: 15px;
     }
 }
 
 .entete-gestion {
+    display: flex;
+    align-items: center;
+    gap: 20px;
     max-width: 1000px;
     margin: 8px auto 24px;
-    padding-left: 20px;
-    border-left: 6px solid var(--bleu);
+}
+
+.entete-icone {
+    display: grid;
+    place-items: center;
+    flex: 0 0 64px;
+    height: 64px;
+    background-color: rgba(0, 162, 233, 0.14);
+    color: var(--bleu);
+    border-radius: 16px;
+}
+
+.entete-icone .icone {
+    width: 32px;
+    height: 32px;
 }
 
 .entete-gestion h1 {
@@ -657,7 +749,7 @@ select {
     background-color: var(--surface);
     color: var(--texte);
     font-size: 16px;
-    border: 1px solid rgba(23, 34, 45, 0.24);
+    border: 1px solid var(--bordure);
     border-radius: 8px;
     transition: border-color 0.15s ease;
 }
@@ -670,7 +762,7 @@ input:focus,
 select:focus {
     outline: none;
     border-color: var(--bleu);
-    box-shadow: 0 0 0 3px rgba(10, 76, 156, 0.18);
+    box-shadow: 0 0 0 3px rgba(0, 162, 233, 0.18);
 }
 
 button.bouton {
@@ -693,7 +785,7 @@ button:focus-visible {
     background-color: var(--surface);
     color: var(--texte);
     font-size: 16px;
-    border: 1px solid rgba(23, 34, 45, 0.24);
+    border: 1px solid var(--bordure);
     border-radius: 8px;
     cursor: pointer;
     transition: background-color 0.15s ease, border-color 0.15s ease;
@@ -726,7 +818,7 @@ button:focus-visible {
 }
 
 .bouton-lien.danger {
-    color: #b3261e;
+    color: var(--danger);
 }
 
 .bouton-lien:disabled {
@@ -755,7 +847,7 @@ button:focus-visible {
 }
 
 .tableau th {
-    background-color: #f6f8fa;
+    background-color: var(--entete);
     font-size: 15px;
 }
 
@@ -766,11 +858,6 @@ button:focus-visible {
 .tableau td,
 .tableau td.prix {
     font-size: 17px;
-}
-
-.tableau .plaque {
-    min-width: 132px;
-    font-size: 16px;
 }
 
 .tableau .actions {
@@ -961,12 +1048,6 @@ button:focus-visible {
     margin: 0;
 }
 
-.facture-infos .plaque {
-    min-width: 0;
-    padding: 0 8px;
-    font-size: 14px;
-}
-
 .facture-lignes {
     padding-top: 16px;
     border-top: 2px dashed var(--trait);
@@ -1098,10 +1179,6 @@ button:focus-visible {
         justify-content: center;
     }
 
-    .tableau .plaque {
-        min-width: 0;
-    }
-
     .facture {
         padding: 20px 16px;
     }
@@ -1117,5 +1194,319 @@ button:focus-visible {
 
     .facture-lignes .facture-total {
         font-size: 19px;
+    }
+}
+
+/* bouton mode nuit / jour */
+.barre .logo {
+    margin-right: auto;
+}
+
+.bouton-theme {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    margin-left: 24px;
+    padding: 0;
+    background-color: var(--surface);
+    color: var(--texte);
+    border: 1px solid var(--trait);
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.bouton-theme:hover {
+    color: var(--bleu);
+    border-color: var(--bleu);
+}
+
+.bouton-theme .soleil,
+:root[data-theme="dark"] .bouton-theme .lune {
+    display: none;
+}
+
+:root[data-theme="dark"] .bouton-theme .soleil {
+    display: block;
+}
+
+:root[data-theme="dark"] .message.erreur {
+    background-color: #45201d;
+    color: #ffc9c4;
+}
+
+:root[data-theme="dark"] .message.succes {
+    background-color: #173524;
+    color: #bfe8cb;
+}
+
+@media (max-width: 760px) {
+    .bouton-theme {
+        order: 1;
+        margin: 0 8px 0 0;
+    }
+
+    .burger {
+        order: 2;
+    }
+}
+
+/* téléphone et petite tablette : tout est centré */
+@media (max-width: 760px) {
+    body {
+        text-align: center;
+    }
+
+    .liens a {
+        text-align: center;
+    }
+
+    .entete-gestion {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .entete-icone {
+        flex-basis: auto;
+        width: 64px;
+    }
+
+    .panneau p {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .titre-section,
+    .outils,
+    h3,
+    .case {
+        justify-content: center;
+    }
+
+    .carte-rubrique {
+        flex-direction: column;
+    }
+
+    .rubrique-texte {
+        flex: none;
+    }
+
+    .rubrique-fleche {
+        display: none;
+    }
+
+    input,
+    select {
+        text-align: center;
+        text-align-last: center;
+    }
+
+    .carte .bouton {
+        align-self: center;
+    }
+
+    .tableau th,
+    .tableau td,
+    .tableau td.prix,
+    .tableau .actions {
+        text-align: center;
+    }
+
+    .tableau td,
+    .tableau td.prix,
+    .tableau td.actions {
+        justify-content: center;
+    }
+
+    .facture-entete {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .facture-lignes div {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 650px) {
+    .carte .bouton {
+        align-self: stretch;
+    }
+}
+
+/* listes déroulantes : même style que le site, fermées et ouvertes */
+@supports (appearance: base-select) {
+    select,
+    select::picker(select) {
+        appearance: base-select;
+    }
+
+    select {
+        position: relative;
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 40px 0 14px;
+        white-space: nowrap;
+        overflow: hidden;
+        cursor: pointer;
+    }
+
+    select::picker-icon {
+        content: "";
+        position: absolute;
+        right: 16px;
+        top: 50%;
+        width: 7px;
+        height: 7px;
+        border-right: 2px solid var(--texte-2);
+        border-bottom: 2px solid var(--texte-2);
+        transform: translateY(-70%) rotate(45deg);
+    }
+
+    select:open::picker-icon {
+        transform: translateY(-30%) rotate(225deg);
+    }
+
+    select::picker(select) {
+        margin-top: 6px;
+        padding: 6px;
+        background-color: var(--surface);
+        color: var(--texte);
+        border: 1px solid var(--bordure);
+        border-radius: 10px;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+    }
+
+    select option {
+        min-height: 40px;
+        padding: 8px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    select option::checkmark {
+        display: none;
+    }
+
+    select option:hover,
+    select option:focus-visible {
+        background-color: rgba(0, 162, 233, 0.16);
+        outline: none;
+    }
+
+    select option:checked {
+        background-color: var(--bleu);
+        color: white;
+    }
+
+    @media (max-width: 760px) {
+        select {
+            justify-content: center;
+            padding: 0 36px;
+        }
+
+        select option {
+            justify-content: center;
+        }
+    }
+}
+
+/* anciens navigateurs : seule la flèche est remplacée */
+@supports not (appearance: base-select) {
+    select {
+        appearance: none;
+        padding-right: 40px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238fa1b1' stroke-width='2'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+        background-size: 12px 8px;
+    }
+}
+
+@media (max-width: 650px) {
+    .outils #tri-prix {
+        flex-basis: 100%;
+    }
+}
+
+/* case à cocher : pas de halo au clic (contour gardé pour le clavier) */
+.case input:focus {
+    box-shadow: none;
+}
+
+.case input:focus-visible {
+    outline: 2px solid var(--bleu);
+    outline-offset: 2px;
+}
+
+/* facture en fenêtre au milieu de l'écran */
+dialog.facture {
+    width: min(520px, calc(100% - 32px));
+    max-height: calc(100% - 32px);
+    margin: auto;
+    color: var(--texte);
+    border: none;
+    border-radius: var(--rayon);
+    overscroll-behavior: contain;
+}
+
+dialog.facture::backdrop {
+    background-color: rgba(5, 10, 16, 0.6);
+}
+
+.facture-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+/* à l'enregistrement : seulement la facture, en clair */
+@media print {
+    :root,
+    :root[data-theme="dark"] {
+        --fond: white;
+        --surface: white;
+        --texte: #17222d;
+        --texte-3: #6b7a87;
+        --trait: rgba(23, 34, 45, 0.12);
+        color-scheme: light;
+    }
+
+    body:has(dialog.facture[open]) {
+        min-height: 0;
+    }
+
+    body:has(dialog.facture[open])::before,
+    body:has(dialog.facture[open])::after,
+    body:has(dialog.facture[open]) > :not(dialog),
+    .facture-actions {
+        display: none;
+    }
+
+    dialog.facture[open] {
+        position: static;
+        max-height: none;
+        margin: 0 auto;
+        box-shadow: none;
+    }
+
+    dialog.facture::backdrop {
+        display: none;
+    }
+}
+
+.facture-actions .bouton-secondaire {
+    height: auto;
+}
+
+/* la page ne défile pas quand la facture est ouverte */
+@media screen {
+    html:has(dialog.facture[open]) {
+        overflow: hidden;
+        scrollbar-gutter: stable;
     }
 }
