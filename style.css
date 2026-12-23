@@ -524,10 +524,6 @@ footer {
         bottom: 6px;
     }
 
-    .liens li:last-child {
-        margin-top: 8px;
-    }
-
 }
 
 @media (max-width: 650px) {

@@ -7,8 +7,9 @@ agence.ajouterVehicule(new Voiture("20677-H-26", "Dacia", "Duster", 450, 5));
 agence.ajouterVehicule(new Moto("91532-A-40", "Yamaha", "MT-07", 400, 689));
 agence.ajouterVehicule(new Moto("36418-B-15", "Honda", "PCX", 180, 125));
 
-agence.ajouterClient(new Client("AB1234", "Ali", 25, "0600000001"));
-agence.ajouterClient(new Client("CD5678", "Sara", 22, "0600000002"));
+agence.ajouterClient(new Client("BM1234", "Brahim Mehdi", 25, "0667939854"));
+agence.ajouterClient(new Client("AJ5678", "Achraf Jraifi", 22, "0682587718"));
+agence.ajouterClient(new Client("MT9012", "Miloud Tannouch", 25, "0600000003"));
 
 const cleStockage = "location-isi3-donnees";
 
@@ -56,6 +57,18 @@ function restaurerEtat() {
         c.cin,
         new Client(c.cin, c.nom, c.age, c.telephone)
     ]));
+
+    agence.clients.delete("AB1234");
+    agence.clients.delete("CD5678");
+    agence.ajouterClient(new Client("BM1234", "Brahim Mehdi", 25, "0667939854"));
+    agence.ajouterClient(new Client("AJ5678", "Achraf Jraifi", 22, "0682587718"));
+
+    const miloudExiste = Array.from(agence.clients.values()).some(client =>
+        client.nom.toLowerCase().includes("miloud tannouch"));
+    if (!miloudExiste) {
+        agence.ajouterClient(new Client("MT9012", "Miloud Tannouch", 25, "0600000003"));
+    }
+
     agence.contrats = [];
     for (const donneesContrat of etat.contrats) {
         const client = agence.clients.get(donneesContrat.cinClient);

@@ -1,63 +1,124 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Clients - Location ISI3</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css" />
     <script src="theme.js"></script>
-</head>
-<body>
+  </head>
+  <body>
     <svg class="sprite" aria-hidden="true">
-        <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
-        <symbol id="i-fermer" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
-        <symbol id="i-client" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24">
+        <path d="M4 7h16M4 12h16M4 17h16" />
+      </symbol>
+      <symbol id="i-fermer" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </symbol>
+      <symbol id="i-client" viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21c1-4 4-6 8-6s7 2 8 6" />
+      </symbol>
     </svg>
     <nav class="barre">
-        <a class="logo" href="gestion.html"><span class="logo-panneau"><img src="car-rental-sign-svgrepo-com.svg" alt=""></span>Location ISI3</a>
-        <input type="checkbox" id="burger" class="burger-case">
-        <label for="burger" class="burger" aria-label="Menu"><svg class="icone ouvrir"><use href="#i-menu"/></svg><svg class="icone fermer"><use href="#i-fermer"/></svg></label>
-        <ul class="liens">
-            <li><a href="vehicules.html">Véhicules</a></li>
-            <li><a href="clients.html" aria-current="page">Clients</a></li>
-            <li><a href="contrats.html">Contrats</a></li>
-            <li><a href="gestion.html">Accueil</a></li>
-        </ul>
-        <button type="button" class="bouton-theme" id="bouton-theme" aria-label="Changer de thème">
-            <svg class="icone lune" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
-            <svg class="icone soleil" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
-        </button>
+      <a class="logo" href="gestion.html"
+        ><span class="logo-panneau"
+          ><img src="car-rental-sign-svgrepo-com.svg" alt="" /></span
+        >Location ISI3</a
+      >
+      <input type="checkbox" id="burger" class="burger-case" />
+      <label for="burger" class="burger" aria-label="Menu"
+        ><svg class="icone ouvrir"><use href="#i-menu" /></svg
+        ><svg class="icone fermer"><use href="#i-fermer" /></svg
+      ></label>
+      <ul class="liens">
+        <li><a href="gestion.html">Accueil</a></li>
+        <li><a href="vehicules.html">Véhicules</a></li>
+        <li><a href="clients.html" aria-current="page">Clients</a></li>
+        <li><a href="contrats.html">Contrats</a></li>
+      </ul>
+      <button
+        type="button"
+        class="bouton-theme"
+        id="bouton-theme"
+        aria-label="Changer de thème"
+      >
+        <svg class="icone lune" viewBox="0 0 24 24">
+          <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" />
+        </svg>
+        <svg class="icone soleil" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4" />
+          <path
+            d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"
+          />
+        </svg>
+      </button>
     </nav>
     <header class="entete-gestion">
-        <span class="entete-icone"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span>
-        <div>
-            <h1>Clients</h1>
-            <p>Consultez et gérez les clients de l'agence.</p>
-        </div>
+      <span class="entete-icone"
+        ><svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21c1-4 4-6 8-6s7 2 8 6" /></svg
+      ></span>
+      <div>
+        <h1>Clients</h1>
+        <p>Consultez et gérez les clients de l'agence.</p>
+      </div>
     </header>
     <main class="gestion">
-        <section>
-            <h2>Liste des clients</h2>
-            <div class="grille-clients">
-                <form class="carte" id="form-client">
-                    <h3><svg class="icone"><use href="#i-client"/></svg>Ajouter un client</h3>
-                    <div class="champs">
-                        <label class="champ">CIN<input id="client-cin" placeholder="AB1234" required></label>
-                        <label class="champ">Nom<input id="client-nom" required></label>
-                        <label class="champ">Âge<input id="client-age" type="number" min="1" max="100" required></label>
-                        <label class="champ">Téléphone<input id="client-telephone" type="tel" required></label>
-                        <label class="case large"><input id="client-permis" type="checkbox">Le client a un permis de conduire</label>
-                    </div>
-                    <button class="bouton">Ajouter</button><p class="message" id="message-client"></p>
-                </form>
-                <table class="tableau">
-                    <thead><tr><th>CIN</th><th>Nom</th><th>Âge</th><th>Téléphone</th></tr></thead>
-                    <tbody id="corps-clients"></tbody>
-                </table>
+      <section>
+        <h2>Liste des clients</h2>
+        <div class="grille-clients">
+          <form class="carte" id="form-client">
+            <h3>
+              <svg class="icone"><use href="#i-client" /></svg>Ajouter un client
+            </h3>
+            <div class="champs">
+              <label class="champ"
+                >CIN<input id="client-cin" placeholder="AB1234" required
+              /></label>
+              <label class="champ">Nom<input id="client-nom" required /></label>
+              <label class="champ"
+                >Âge<input
+                  id="client-age"
+                  type="number"
+                  min="1"
+                  max="100"
+                  required
+              /></label>
+              <label class="champ"
+                >Téléphone<input id="client-telephone" type="tel" required
+              /></label>
+              <label class="case large"
+                ><input id="client-permis" type="checkbox" />Le client a un
+                permis de conduire</label
+              >
             </div>
-        </section>
+            <button class="bouton">Ajouter</button>
+            <p class="message" id="message-client"></p>
+          </form>
+          <table class="tableau">
+            <thead>
+              <tr>
+                <th>CIN</th>
+                <th>Nom</th>
+                <th>Âge</th>
+                <th>Téléphone</th>
+              </tr>
+            </thead>
+            <tbody id="corps-clients"></tbody>
+          </table>
+        </div>
+      </section>
     </main>
-    <footer>Les données sont enregistrées dans ce navigateur et partagées entre les rubriques.</footer>
-    <script src="vehicule.js"></script><script src="client.js"></script><script src="contrat.js"></script><script src="agence.js"></script><script src="main.js"></script>
-</body>
+    <footer>
+      Les données sont enregistrées dans ce navigateur et partagées entre les
+      rubriques.
+    </footer>
+    <script src="vehicule.js"></script>
+    <script src="client.js"></script>
+    <script src="contrat.js"></script>
+    <script src="agence.js"></script>
+    <script src="main.js"></script>
+  </body>
 </html>
